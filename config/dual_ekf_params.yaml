@@ -1,0 +1,105 @@
+dual_ekf_node:
+  ros__parameters:
+    # ============================================================================
+    # TOPIC CONFIGURATION
+    # ============================================================================
+
+    # Input topics
+    odom_topic: "/car_state/odom"
+    imu_topic: "/vesc/sensors/imu/raw"
+    control_topic: "/drive"
+
+    # Output topics
+    estimate_topic: "/dual_ekf/estimate"
+    params_topic: "/dual_ekf/params"
+    diagnostics_topic: "/dual_ekf/diagnostics"
+
+    # Node configuration
+    node_name: "dual_ekf_node"
+    output_mode: "screen"
+
+    # ============================================================================
+    # TIMING CONFIGURATION
+    # ============================================================================
+
+    # EKF timing parameters
+    dt: 0.05 # Time step for discrete EKF (20 Hz)
+    prediction_rate: 20.0 # Prediction frequency in Hz
+
+    # ============================================================================
+    # STATE EKF CONFIGURATION
+    # ============================================================================
+
+    state_ekf:
+      # Initial state uncertainties (standard deviations)
+      initial_position_uncertainty: 0.1 # meters
+      initial_velocity_uncertainty: 0.5 # m/s
+      initial_yaw_uncertainty: 0.1 # radians
+
+      # Process noise (Q matrix diagonal elements)
+      process_noise:
+        position: 0.01 # Position process noise (m²)
+        velocity: 0.1 # Velocity process noise (m²/s²)
+        yaw: 0.05 # Yaw process noise (rad²)
+
+      # Measurement noise (R matrix diagonal elements)
+      measurement_noise:
+        odom_position: 0.05 # Odometry position noise (m²)
+        odom_velocity: 0.1 # Odometry velocity noise (m²/s²)
+        imu_angular_velocity: 0.02 # IMU angular velocity noise (rad²/s²)
+
+    # ============================================================================
+    # PARAMETER EKF CONFIGURATION
+    # ============================================================================
+
+    param_ekf:
+      # Initial parameter values
+      initial_wheelbase: 0.33 # meters
+      initial_front_cornering_stiffness: 4.718 # N/rad
+      initial_rear_cornering_stiffness: 5.4562 # N/rad
+      initial_drag_coefficient: 0.1 # dimensionless
+
+      # Initial parameter uncertainties (standard deviations)
+      initial_wheelbase_uncertainty: 0.05 # meters
+      initial_cornering_stiffness_uncertainty: 1.0 # N/rad
+      initial_drag_uncertainty: 0.02 # dimensionless
+
+      # Parameter process noise (Q matrix diagonal elements)
+      process_noise:
+        wheelbase: 1.0e-6 # Wheelbase process noise (m²)
+        cornering_stiffness: 1.0e-4 # Cornering stiffness process noise (N²/rad²)
+        drag: 1.0e-5 # Drag coefficient process noise
+
+      # Parameter bounds (min, max)
+      bounds:
+        wheelbase_min: 0.2 # meters
+        wheelbase_max: 0.5 # meters
+        cornering_stiffness_min: 1.0 # N/rad
+        cornering_stiffness_max: 10.0 # N/rad
+        drag_min: 0.01 # dimensionless
+        drag_max: 0.5 # dimensionless
+
+    # ============================================================================
+    # ADAPTATION CONFIGURATION
+    # ============================================================================
+
+    adaptation:
+      # Innovation threshold for parameter updates
+      innovation_threshold: 0.1 # Minimum innovation magnitude for parameter update
+
+      # Parameter update rate
+      parameter_update_rate: 0.1 # Maximum parameter updates per second
+
+      # Forgetting factor for innovation covariance
+      forgetting_factor: 0.95 # Exponential forgetting factor (0-1)
+
+    # ============================================================================
+    # SYSTEM CONFIGURATION
+    # ============================================================================
+
+    # QoS settings
+    qos_depth: 10 # Queue depth for ROS2 topics
+
+    # Logging settings
+    enable_logging: true # Enable general logging
+    debug_mode: false # Enable debug logging

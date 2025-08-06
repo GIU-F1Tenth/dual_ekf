@@ -1,0 +1,81 @@
+dual_ekf_node:
+  ros__parameters:
+    # ============================================================================
+    # CONSERVATIVE CONFIGURATION FOR INITIAL TESTING
+    # ============================================================================
+
+    # Input topics
+    odom_topic: "/car_state/odom"
+    imu_topic: "/vesc/sensors/imu/raw"
+    control_topic: "/drive"
+
+    # Output topics
+    estimate_topic: "/dual_ekf/estimate"
+    params_topic: "/dual_ekf/params"
+    diagnostics_topic: "/dual_ekf/diagnostics"
+
+    # Node configuration
+    node_name: "dual_ekf_node"
+    output_mode: "screen"
+
+    # Timing parameters (conservative)
+    dt: 0.1 # Slower update rate for stability
+    prediction_rate: 10.0 # 10 Hz prediction
+
+    # State EKF - Conservative settings
+    state_ekf:
+      # Higher initial uncertainties for robustness
+      initial_position_uncertainty: 0.5 # meters
+      initial_velocity_uncertainty: 1.0 # m/s
+      initial_yaw_uncertainty: 0.3 # radians
+
+      # Higher process noise for robustness
+      process_noise:
+        position: 0.05 # Higher position process noise
+        velocity: 0.2 # Higher velocity process noise
+        yaw: 0.1 # Higher yaw process noise
+
+      # Conservative measurement noise
+      measurement_noise:
+        odom_position: 0.1 # Conservative odometry position noise
+        odom_velocity: 0.2 # Conservative odometry velocity noise
+        imu_angular_velocity: 0.05 # Conservative IMU noise
+
+    # Parameter EKF - Very conservative settings
+    param_ekf:
+      # Standard F1TENTH parameters
+      initial_wheelbase: 0.33
+      initial_front_cornering_stiffness: 4.718
+      initial_rear_cornering_stiffness: 5.4562
+      initial_drag_coefficient: 0.1
+
+      # Higher parameter uncertainties
+      initial_wheelbase_uncertainty: 0.1 # Higher wheelbase uncertainty
+      initial_cornering_stiffness_uncertainty: 2.0 # Higher cornering stiffness uncertainty
+      initial_drag_uncertainty: 0.05 # Higher drag uncertainty
+
+      # Very low parameter process noise (slow adaptation)
+      process_noise:
+        wheelbase: 1.0e-8 # Very slow wheelbase adaptation
+        cornering_stiffness: 1.0e-6 # Very slow cornering stiffness adaptation
+        drag: 1.0e-7 # Very slow drag adaptation
+
+      # Tight parameter bounds for safety
+      bounds:
+        wheelbase_min: 0.25 # Tighter bounds
+        wheelbase_max: 0.4 # Tighter bounds
+        cornering_stiffness_min: 2.0 # Tighter bounds
+        cornering_stiffness_max: 8.0 # Tighter bounds
+        drag_min: 0.05 # Tighter bounds
+        drag_max: 0.3 # Tighter bounds
+
+    # Very conservative adaptation
+    adaptation:
+      innovation_threshold: 0.2 # Higher threshold for parameter updates
+      parameter_update_rate: 0.05 # Very slow parameter updates (once per 20 seconds)
+      forgetting_factor: 0.99 # Very slow forgetting
+
+    # System settings
+    qos_depth: 10
+    enable_logging: true
+    debug_mode: true # Enable debug for testing
